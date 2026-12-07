@@ -7,7 +7,8 @@
  * vendored file directly (a reapply overwrites it).
  */
 
-import { createRateLimiter, createOriginChecker } from './_vendor/api-utils.js';
+import { createRateLimiter } from './_vendor/api-utils.js';
+import { createStrictOriginChecker } from './_origin.js';
 
 export const checkRateLimit = createRateLimiter({
   // endpoint key → { maxRequests, windowMs }
@@ -15,15 +16,14 @@ export const checkRateLimit = createRateLimiter({
   'place-photo':   { maxRequests: 120, windowMs: 60 * 60 * 1000 },
 });
 
-export const checkOrigin = createOriginChecker({
-  allowedOrigins: [
-    'https://sjiboating.com',
-    'https://www.sjiboating.com',
-    'https://sanjuan.vercel.app',
-  ],
-  allowVercelPreview: true, // preview deployments call these routes too
-  localhostOrigins: ['http://localhost:5173', 'http://localhost:3000', 'http://localhost:8080'],
-});
+// Exact match against the production origins, this project's preview
+// deployments and (outside production) localhost. See api/_origin.js. The
+// vendored createOriginChecker used startsWith and let lookalike hosts through.
+// A request with no Origin or Referer passes on GET (weather), except through
+// checkOriginStrict, which the Google Places proxies use: every call there
+// spends Places quota.
+export const checkOrigin = createStrictOriginChecker();
+export const checkOriginStrict = createStrictOriginChecker({ requireOrigin: true });
 
 /**
  * Read the query string off the request with the WHATWG URL API.
