@@ -19,5 +19,6 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      # No dependencies / lockfile — the static build uses Node built-ins only.
+      # No dependencies or lockfile: the build and the tests use Node built-ins only.
       - run: npm run build
+      - run: npm test
