@@ -6,13 +6,13 @@
  * Returns: { placeId, name, rating, userRatingsTotal, address, phone, photoRefs }
  */
 
-import { checkOrigin, checkRateLimit, getQuery } from './_utils.js';
+import { checkOriginStrict, checkRateLimit, getQuery } from './_utils.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
-  if (!checkOrigin(req, res)) return;
+  if (!checkOriginStrict(req, res)) return; // spends Google Places quota: no Origin, no call
   if (!checkRateLimit(req, res, 'places-search')) return;
 
   const key = process.env.GOOGLE_PLACES_API_KEY;

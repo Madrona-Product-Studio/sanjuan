@@ -22,7 +22,8 @@ function makeReq(url) {
   return {
     method: 'GET',
     url,
-    headers: {},
+    // The Places proxies refuse a request with no Origin or Referer.
+    headers: { referer: 'https://www.sjiboating.com/' },
     socket: { remoteAddress: '127.0.0.1' },
     get query() { throw new Error('req.query was read: it runs the deprecated url.parse()'); },
   };
