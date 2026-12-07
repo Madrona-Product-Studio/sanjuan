@@ -324,7 +324,7 @@ function openModal(item, opts) {
           <div class="modal-carousel" id="modalCarousel">
             <div class="carousel-track" id="carouselTrack">
               ${places.photos.map((url, i) =>
-                `<img src="${url}" alt="Photo ${i + 1}" class="carousel-slide" loading="lazy" />`
+                `<img src="${escapeHtml(url)}" alt="Photo ${i + 1}" class="carousel-slide" loading="lazy" />`
               ).join('')}
             </div>
             ${places.photos.length > 1 ? `
@@ -347,29 +347,32 @@ function openModal(item, opts) {
       // Render Places info in the body
       let placesHtml = '';
 
-      if (places.rating) {
+      // Everything below comes from Google Places through /api/places-search,
+      // so it is escaped before it goes into innerHTML.
+      const rating = Number(places.rating);
+      if (places.rating && Number.isFinite(rating)) {
         placesHtml += `<div class="places-rating">`;
-        placesHtml += `<span class="rating-stars">${renderStars(places.rating)}</span>`;
-        placesHtml += `<span class="rating-text">${places.rating}</span>`;
+        placesHtml += `<span class="rating-stars">${renderStars(Math.min(Math.max(rating, 0), 5))}</span>`;
+        placesHtml += `<span class="rating-text">${escapeHtml(places.rating)}</span>`;
         if (places.userRatingsTotal) {
-          placesHtml += `<span class="rating-count">(${places.userRatingsTotal} reviews)</span>`;
+          placesHtml += `<span class="rating-count">(${escapeHtml(places.userRatingsTotal)} reviews)</span>`;
         }
         placesHtml += `</div>`;
       }
 
       if (places.address) {
-        placesHtml += `<div class="modal-address">${places.address}</div>`;
+        placesHtml += `<div class="modal-address">${escapeHtml(places.address)}</div>`;
       }
 
       const buttons = [];
       if (places.placeId) {
-        buttons.push(`<a href="https://www.google.com/maps/place/?q=place_id:${places.placeId}" target="_blank" rel="noopener noreferrer" class="action-btn action-directions"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>Directions</a>`);
+        buttons.push(`<a href="https://www.google.com/maps/place/?q=place_id:${escapeHtml(encodeURIComponent(places.placeId))}" target="_blank" rel="noopener noreferrer" class="action-btn action-directions"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>Directions</a>`);
       }
       if (places.phone) {
-        buttons.push(`<a href="tel:${places.phone}" class="action-btn action-phone"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>${places.phone}</a>`);
+        buttons.push(`<a href="tel:${escapeHtml(places.phone)}" class="action-btn action-phone"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>${escapeHtml(places.phone)}</a>`);
       }
-      if (places.website) {
-        buttons.push(`<a href="${places.website}" target="_blank" rel="noopener noreferrer" class="action-btn action-website"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>Website</a>`);
+      if (places.website && isHttpUrl(places.website)) {
+        buttons.push(`<a href="${escapeHtml(places.website)}" target="_blank" rel="noopener noreferrer" class="action-btn action-website"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>Website</a>`);
       }
       if (buttons.length) {
         placesHtml += `<div class="action-buttons">${buttons.join('')}</div>`;
@@ -1168,6 +1171,27 @@ function formatTideTime(timeStr) {
   const ampm = hour >= 12 ? 'PM' : 'AM';
   const h12 = hour === 0 ? 12 : hour > 12 ? hour - 12 : hour;
   return `${h12}:${m} ${ampm}`;
+}
+
+// Escapes text for HTML text and quoted attribute values. esc() below is built
+// on textContent and leaves quotes alone, so it is not safe inside attributes.
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+// Only http(s) links become hrefs (no javascript: or data: URLs).
+function isHttpUrl(value) {
+  try {
+    const u = new URL(String(value));
+    return u.protocol === 'https:' || u.protocol === 'http:';
+  } catch {
+    return false;
+  }
 }
 
 function esc(str) {
